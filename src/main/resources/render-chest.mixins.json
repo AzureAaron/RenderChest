@@ -11,7 +11,9 @@
 		"LevelRendererMixin",
 		"RenderSetupAccessor",
 		"RenderTypeMixin",
-		"SubmitNodeCollectionMixin"
+		"SubmitNodeCollectionMixin",
+		"aot.FeatureRenderDispatcherPreparedFrameAccessor",
+		"aot.LevelRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
