@@ -38,10 +38,9 @@ class RenderTypeMixin implements CustomOutlineRenderTypeHolder {
 	@Inject(method = "<init>", at = @At("RETURN"))
 	private void renderChest$initCustomOutlineRenderType(CallbackInfo ci, @Local(name = "state") RenderSetup state) {
 		RenderSetupAccessor accessor = (RenderSetupAccessor) (Object) state;
-		this.customOutline = accessor.getOutlineProperty() == RenderSetup.OutlineProperty.AFFECTS_OUTLINE ? accessor.getTextures()
-				.values()
-				.stream()
-				.findFirst()
+		// Keep in sync with vanilla incase it changes (needed to for 26.3 otherwise enchanted armour makes outline weird)
+		this.customOutline = accessor.getOutlineProperty() == RenderSetup.OutlineProperty.AFFECTS_OUTLINE ?
+				Optional.ofNullable(accessor.getTextures().get(Objects.requireNonNullElse(accessor.getOutlineTextureName(), "Sampler0")))
 				.map(texture -> CUSTOM_OUTLINE.apply(texture.location(), accessor.getPipeline().isCull()))
 				: Optional.empty();
 	}

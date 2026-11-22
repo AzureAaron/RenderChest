@@ -2,6 +2,7 @@ package net.azureaaron.renderchest.mixins;
 
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -16,6 +17,9 @@ interface RenderSetupAccessor {
 
 	@Accessor
 	Map<String, RenderSetup.TextureBinding> getTextures();
+
+	@Accessor
+	@Nullable String getOutlineTextureName();
 
 	@Accessor
 	RenderSetup.OutlineProperty getOutlineProperty();

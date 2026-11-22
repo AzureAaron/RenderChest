@@ -24,7 +24,7 @@ public class RenderChestTestMod implements ClientModInitializer {
 				// Test item glow
 				case ItemDisplay _ -> Color.RED.getRGB();
 
-				// Test player glow
+				// Test avatar glow (with enchanted armour)
 				case Mannequin _ -> DyeColor.CYAN.getTextColor();
 
 				// Test changing vanilla glow
