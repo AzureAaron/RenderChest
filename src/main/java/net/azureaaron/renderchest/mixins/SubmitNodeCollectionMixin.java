@@ -19,7 +19,10 @@ import net.azureaaron.renderchest.impl.injected.CustomOutlinePhaseHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollection;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.feature.BlockModelFeatureRenderer;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
@@ -37,7 +40,7 @@ class SubmitNodeCollectionMixin implements CustomOutlinePhaseHolder {
 	@Unique
 	private final SimpleFeatureRenderPhase customOutline = new SimpleFeatureRenderPhase();
 
-	@ModifyExpressionValue(method = "<init>", at = @At(value = "INVOKE", target = "Ljava/util/List;of([Ljava/lang/Object;)Ljava/util/List;"))
+	@ModifyExpressionValue(method = "<init>", at = { @At(value = "INVOKE", target = "Ljava/util/List;of([Ljava/lang/Object;)Ljava/util/List;"), @At(value = "INVOKE", target = "java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;") }, require = 2)
 	private List<FeatureRenderPhase<?>> renderChest$addCustomOutlinePhaseToList(List<FeatureRenderPhase<?>> original) {
 		List<FeatureRenderPhase<?>> modified = new ArrayList<>(original);
 		modified.add(this.customOutline);
@@ -54,6 +57,19 @@ class SubmitNodeCollectionMixin implements CustomOutlinePhaseHolder {
 
 			if (outlineRenderType != null) {
 				this.customOutline.submit(new ModelFeatureRenderer.Submit<>(outlineRenderType, pose, model, state, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, customGlowColour, uvMapping, null));
+			}
+		}
+	}
+
+	@Inject(method = "submitBlockModel", at = @At("RETURN"))
+	private void renderChest$glowBlockModel(CallbackInfo ci, @Local(name = "renderType") RenderType renderType, @Local(name = "modelParts") List<BlockStateModelPart> modelParts, @Local(name = "pose") PoseStack.Pose pose) {
+		int customGlowColour = getCustomGlowColour();
+
+		if (customGlowColour != EntityRenderState.NO_OUTLINE) {
+			RenderType outlineRenderType = getCustomGlowRenderType(renderType);
+
+			if (outlineRenderType != null) {
+				this.customOutline.submit(new BlockModelFeatureRenderer.Submit(pose, outlineRenderType, modelParts, BlockModelRenderState.EMPTY_TINTS, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, customGlowColour, null));
 			}
 		}
 	}

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Display.ItemDisplay;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.DyeColor;
 
 public class RenderChestTestMod implements ClientModInitializer {
@@ -22,6 +23,9 @@ public class RenderChestTestMod implements ClientModInitializer {
 
 				// Test item glow
 				case ItemDisplay _ -> Color.RED.getRGB();
+
+				// Test player glow
+				case Mannequin _ -> DyeColor.CYAN.getTextColor();
 
 				// Test changing vanilla glow
 				case Pig pig when pig.isBaby() -> DyeColor.ORANGE.getTextColor();

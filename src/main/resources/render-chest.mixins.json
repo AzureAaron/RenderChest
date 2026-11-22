@@ -5,6 +5,7 @@
 	"client": [
 		"EntityRendererMixin",
 		"FeatureRenderDispatcherPreparedFrameMixin",
+		"GameRendererMixin",
 		"ItemFeatureRendererMixin",
 		"ItemFeatureRendererSubmitMixin",
 		"LevelExtractorMixin",
