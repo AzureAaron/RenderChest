@@ -17,7 +17,7 @@ The documentation for each part of the API can be found in the respective classe
 
 Use `§z` or style text with `0xAA5500` (`#AA5500`) to enable chroma. The colour is a style trigger, not a string that Render Chest searches for.
 
-Settings are global across mods. Register `ChromaInitCallback.EVENT` to load the initial config, and `ChromaConfigChangedCallback.EVENT` to observe updates. Defaults are disabled, size `100`, speed `4`, and saturation `0.75`; use `ChromaText.setConfig` to update them. Mods are responsible for persisting their own settings.
+Settings are global across mods. Register `ChromaInitCallback.EVENT` to load the initial config, and `ChromaConfigChangedCallback.EVENT` to observe updates. use `ChromaText.setConfig` to update them. Mods are responsible for persisting their own settings.
 
 ## Custom Glow
 
