@@ -32,8 +32,13 @@ public final class ChromaText {
 
 	@ApiStatus.Internal
 	public static void initialize() {
-		ChromaText.config = ChromaInitCallback.EVENT.invoker().getConfig(ChromaConfig.DEFAULT);
+		config = Objects.requireNonNull(
+				ChromaInitCallback.EVENT.invoker().getConfig(ChromaConfig.DEFAULT),
+				"Initial chroma config must not be null"
+		);
 		initialized = true;
+
+		ChromaConfigChangedCallback.EVENT.invoker().onConfigChanged(config);
 	}
 
 	/// Gets the currently active chroma configuration.

@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 /// {@link ChromaConfig#DEFAULT}; the final returned configuration becomes active.
 ///
 /// This event is intended for loading a mod's saved chroma settings into the shared configuration. Use
-/// {@link ChromaConfigChangedCallback#EVENT} to observe later configuration changes.
+/// {@link ChromaConfigChangedCallback#EVENT} to observe when a configuration becomes active or changes afterward.
 @FunctionalInterface
 public interface ChromaInitCallback {
 	Event<ChromaInitCallback> EVENT = EventFactory.create(ChromaInitCallback.class, EventFactory.Behavior.CHAIN);
