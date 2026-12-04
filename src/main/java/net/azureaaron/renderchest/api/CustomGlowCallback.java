@@ -21,17 +21,9 @@ import net.minecraft.world.entity.Entity;
 /// Aside from that it is up to users as to whether they want to perform any additional caching of whether an entity should glow or not.
 @FunctionalInterface
 public interface CustomGlowCallback {
-	Event<CustomGlowCallback> EVENT = EventFactory.createArrayBacked(CustomGlowCallback.class, callbacks -> (entity, state) -> {
-		for (CustomGlowCallback callback : callbacks) {
-			int colour = callback.applyGlowColour(entity, state);
-
-			if (colour != GlowConstants.NO_GLOW) {
-				return colour;
-			}
-		}
-
-		return GlowConstants.NO_GLOW;
-	});
+	Event<CustomGlowCallback> EVENT = EventFactory.createArrayBacked(CustomGlowCallback.class,
+		EventFactory.invokerUntil(CustomGlowCallback.class, GlowConstants.NO_GLOW, EventFactory.ExceptionHandling.PROPAGATE)
+	);
 
 	int applyGlowColour(Entity entity, EntityRenderState state);
 }
