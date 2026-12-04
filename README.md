@@ -1,6 +1,7 @@
 # Render Chest
 
-This is a simple rendering library that currently only provides a custom glow feature that does not show through walls consisting of solid or cutout blocks. The scope of the project may eventually expand to include my world rendering system found in Skyblocker and Aaron's Mod.
+This is a rendering library that currently provides a custom glow feature that does not show through walls consisting of solid or cutout blocks, as well as animated chroma text.
+The scope of the project may eventually expand to include my world rendering system found in Skyblocker and Aaron's Mod.
 
 The name is a play on the "Render Pearl" name of Minecraft's own system with the chest part being fitting of a library.
 
@@ -14,9 +15,20 @@ The documentation for each part of the API can be found in the respective classe
 
 ## Chroma Text
 
-Text styled with the legacy `§z` formatting code or colour `#AA5500` uses the animated HSV chroma effect. For strings that use ampersand formatting, `ChromaText.translateLegacyFormatting` converts `&z` and `&Z` to `§z`. Mods can also set the shared effect using `ChromaText.setSize` (1–200), `setSpeed` (1–64), and `setSaturation` (0–1); defaults are 100, 4, and 0.75.
+Use `§z` or style text with `0xAA5500` (`#AA5500`) to enable chroma. The colour is a style trigger, not a string that Render Chest searches for.
 
-The public API is `ChromaText`.
+Settings are global across mods. Register `ChromaInitCallback.EVENT` to load the initial config, and `ChromaConfigChangedCallback.EVENT` to observe updates. Defaults are disabled, size `100`, speed `4`, and saturation `0.75`; use `ChromaText.setConfig` to update them. Mods are responsible for persisting their own settings.
+
+## Custom Glow
+
+Register `CustomGlowCallback.EVENT` to choose an entity's ARGB glow colour:
+
+```java
+CustomGlowCallback.EVENT.register((entity, state) ->
+		entity instanceof MyEntity ? 0xFFFFAA00 : GlowConstants.NO_GLOW);
+```
+
+Callbacks run in registration order; the first result other than `NO_GLOW` is used. Return `REMOVE_GLOW` to remove an existing glow. Custom glow does not show through solid or cutout blocks; vanilla glow remains visible through walls.
 
 ## Support
 

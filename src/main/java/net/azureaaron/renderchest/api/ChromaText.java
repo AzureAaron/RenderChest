@@ -1,9 +1,9 @@
 
 package net.azureaaron.renderchest.api;
 
-import org.jetbrains.annotations.ApiStatus;
-
 import java.util.Objects;
+
+import org.jetbrains.annotations.ApiStatus;
 
 /// Global settings for animated chroma text. Chroma text is selected with the {@code §z} formatting code or the
 /// {@link #CHROMA_COLOUR} text colour.
