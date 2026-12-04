@@ -61,11 +61,16 @@ dependencies {
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def modMetadataProperties = [
+		version: project.version,
+		loader_version: project.loader_version,
+		fabric_api_version: project.fabric_api_version,
+		minecraft_version: project.minecraft_version
+	]
+	inputs.properties modMetadataProperties
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand modMetadataProperties
 	}
 }
 
