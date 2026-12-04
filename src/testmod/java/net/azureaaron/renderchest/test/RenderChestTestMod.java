@@ -1,40 +1,18 @@
 package net.azureaaron.renderchest.test;
 
-import java.awt.Color;
-
-import net.azureaaron.renderchest.api.CustomGlowCallback;
-import net.azureaaron.renderchest.api.GlowConstants;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.world.entity.Display.ItemDisplay;
-import net.minecraft.world.entity.animal.chicken.Chicken;
-import net.minecraft.world.entity.animal.cow.Cow;
-import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.resources.Identifier;
 
 public class RenderChestTestMod implements ClientModInitializer {
+	public static final String MOD_ID = "render-chest-testmod";
 
 	@Override
 	public void onInitializeClient() {
-		CustomGlowCallback.EVENT.register((entity, _) ->
-			switch (entity) {
-				// Test model glow
-				case Chicken chicken when chicken.isBaby() -> Color.YELLOW.getRGB();
+		GlowTests.register();
+		ChromaTextTests.register();
+	}
 
-				// Test item glow
-				case ItemDisplay _ -> Color.RED.getRGB();
-
-				// Test avatar glow (with enchanted armour)
-				case Mannequin _ -> DyeColor.CYAN.getTextColor();
-
-				// Test changing vanilla glow
-				case Pig pig when pig.isBaby() -> DyeColor.ORANGE.getTextColor();
-
-				// Test removing vanilla glow
-				case Cow cow when cow.isBaby() -> GlowConstants.REMOVE_GLOW;
-
-				default -> GlowConstants.NO_GLOW;
-			}
-		);
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 }

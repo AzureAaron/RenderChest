@@ -4,14 +4,18 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"EntityRendererMixin",
+		"BakedSheetGlyphMixin",
 		"FeatureRenderDispatcherPreparedFrameMixin",
 		"GameRendererMixin",
+		"GlyphRenderTypesMixin",
 		"ItemFeatureRendererMixin",
 		"ItemFeatureRendererSubmitMixin",
 		"LevelExtractorMixin",
 		"LevelRendererMixin",
 		"RenderSetupAccessor",
 		"RenderTypeMixin",
+		"RenderSystemMixin",
+		"StringDecomposerMixin",
 		"SubmitNodeCollectionMixin"
 	],
 	"injectors": {

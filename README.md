@@ -12,6 +12,12 @@ The library should be JiJ'd into mods using Loom's `include`, shading is highly 
 
 The documentation for each part of the API can be found in the respective classes.
 
+## Chroma Text
+
+Text styled with the legacy `§z` formatting code or colour `#AA5500` uses the animated HSV chroma effect. For strings that use ampersand formatting, `ChromaText.translateLegacyFormatting` converts `&z` and `&Z` to `§z`. Mods can also set the shared effect using `ChromaText.setSize` (1–200), `setSpeed` (1–64), and `setSaturation` (0–1); defaults are 100, 4, and 0.75.
+
+The public API is `ChromaText`.
+
 ## Support
 
 The library will only ever receive changes for the two absolute latest content drops for Minecraft. New features or significant changes may only target the latest Minecraft version due to the library being highly dependent on the game's internals.
