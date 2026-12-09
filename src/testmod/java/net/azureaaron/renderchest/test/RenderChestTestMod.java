@@ -10,7 +10,6 @@ import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.item.DyeColor;
 
 public class RenderChestTestMod implements ClientModInitializer {
 
@@ -25,10 +24,10 @@ public class RenderChestTestMod implements ClientModInitializer {
 				case ItemDisplay _ -> Color.RED.getRGB();
 
 				// Test avatar glow (with enchanted armour)
-				case Mannequin _ -> DyeColor.CYAN.getTextColor();
+				case Mannequin _ -> Color.CYAN.getRGB();
 
 				// Test changing vanilla glow
-				case Pig pig when pig.isBaby() -> DyeColor.ORANGE.getTextColor();
+				case Pig pig when pig.isBaby() -> Color.ORANGE.getRGB();
 
 				// Test removing vanilla glow
 				case Cow cow when cow.isBaby() -> GlowConstants.REMOVE_GLOW;
