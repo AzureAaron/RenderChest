@@ -15,7 +15,8 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 
 public final class OutlineDepthTextureManager implements AutoCloseable {
 	public static final OutlineDepthTextureManager INSTANCE = new OutlineDepthTextureManager();
@@ -51,15 +52,13 @@ public final class OutlineDepthTextureManager implements AutoCloseable {
 		}
 
 		// Blit the depth from the main depth texture (uses a blit pass since some drivers don't work with copyTextureToTexture)
-		RenderPassDescriptor descriptor = RenderPassDescriptor.builder(() -> "Render Chest Outline Depth Blit")
-				.withDepthAttachment(this.textureView)
-				.build();
+		RenderPassDescriptor.Builder descriptor = RenderPassDescriptor.builder(() -> "Render Chest Outline Depth Blit", RenderPassLayouts.DEPTH_ONLY);
+		descriptor.withAttachment(this.textureView, 0f);
 		GpuSampler nearestSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
 
-		try (RenderPass renderPass = device.createCommandEncoder().createRenderPass(descriptor)) {
-			RenderSystem.bindDefaultUniforms(renderPass);
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.BLIT_DEPTH));
+		try (RenderPass renderPass = device.createCommandEncoder().createRenderPass(descriptor.build())) {
 			renderPass.setUniform("InSampler", mainDepthTexture, nearestSampler);
+			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.INTEGRATE_DEPTH, renderPass.activeSubpass()));
 			renderPass.draw(3, 1, 0, 0);
 		}
 	}

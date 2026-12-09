@@ -2,7 +2,9 @@ package net.azureaaron.renderchest.mixins;
 
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Supplier;
 
+import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
@@ -11,16 +13,18 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import net.azureaaron.renderchest.impl.OutlineDepthTextureManager;
@@ -28,6 +32,7 @@ import net.azureaaron.renderchest.impl.RenderStateKeys;
 import net.azureaaron.renderchest.impl.injected.EntitySubmitMarker;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LevelTargetBundle;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -70,7 +75,7 @@ class LevelRendererMixin implements EntitySubmitMarker {
 		collection.renderChest$getCustomOutlinePhase().clear();
 	}
 
-	@Inject(method = "executeSolid", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/textures/GpuSampler;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Z)V", shift = At.Shift.AFTER))
+	@Inject(method = "executeSolid", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/textures/GpuSampler;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender$ImprovedFogTextures;ZZ)V", shift = At.Shift.AFTER))
 	private void renderChest$copyDepthForOutline(CallbackInfo ci, @Local(name = "featureFrame") FeatureRenderDispatcher.PreparedFrame featureFrame, @Local(name = "renderPass") LocalRef<RenderPass> solidPass, @Local(name = "profiler") ProfilerFiller profiler) {
 		if (this.levelRenderState.getDataOrDefault(RenderStateKeys.FRAME_USES_CUSTOM_GLOW, false)) {
 			// Close previous pass
@@ -87,6 +92,7 @@ class LevelRendererMixin implements EntitySubmitMarker {
 			this.newSolidPass = commandEncoder
 					.createRenderPass(
 							() -> "Solid #2",
+							RenderPassLayouts.COLOR_DEPTH,
 							mainTarget.getColorTextureView(),
 							Optional.empty(),
 							mainTarget.getDepthTextureView(),
@@ -96,7 +102,7 @@ class LevelRendererMixin implements EntitySubmitMarker {
 		}
 	}
 
-	@Inject(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;executeSolid(Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/renderpearl/api/commands/RenderPass;)V", shift = At.Shift.AFTER))
+	@Inject(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;executeSolid(Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender$ImprovedFogTextures;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/renderpearl/api/commands/RenderPass;Z)V", shift = At.Shift.AFTER))
 	private void renderChest$updateGlowDepthTexDepth(CallbackInfo ci, @Local(name = "renderPass") LocalRef<RenderPass> renderPass) {
 		if (this.newSolidPass != null) {
 			renderPass.set(this.newSolidPass);
@@ -108,13 +114,13 @@ class LevelRendererMixin implements EntitySubmitMarker {
 		this.newSolidPass = null;
 	}
 
-	@ModifyArg(method = "executeOutline", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/Optional;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lcom/mojang/renderpearl/api/commands/RenderPass;"), index = 3)
-	private @Nullable GpuTextureView renderChest$replaceOutlinePassClearColour(@Nullable GpuTextureView original) {
+	@WrapOperation(method = "executeOutline", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/Optional;)Lcom/mojang/renderpearl/api/commands/RenderPass;"))
+	private RenderPass renderChest$addDepthToOutlinePass(CommandEncoder commandEncoder, Supplier<String> label, RenderPassLayout layout, GpuTextureView colorTexture, Optional<Vector4fc> clearColor, Operation<RenderPass> original) {
 		if (this.levelRenderState.getDataOrDefault(RenderStateKeys.FRAME_USES_CUSTOM_GLOW, false)) {
-			return OutlineDepthTextureManager.INSTANCE.textureView();
+			return commandEncoder.createRenderPass(label, RenderPassLayouts.COLOR_DEPTH, colorTexture, clearColor, OutlineDepthTextureManager.INSTANCE.textureView(), OptionalDouble.empty());
 		}
 
-		return original;
+		return original.call(commandEncoder, label, layout, colorTexture, clearColor);
 	}
 
 	@Inject(method = "executeOutline", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeOutline(Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
