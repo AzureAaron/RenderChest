@@ -26,7 +26,7 @@ class RenderTypeMixin implements CustomOutlineRenderTypeHolder {
 	private static final BiFunction<Identifier, Boolean, RenderType> CUSTOM_OUTLINE = Util.memoize(
 			((texture, cullState) -> RenderType.create(
 					"Render Chest custom outline",
-					RenderSetup.builder(cullState ? RenderChestPipelines.CUSTOM_OUTLINE_CULL : RenderChestPipelines.CUSTOM_OUTLINE_NO_CULL)
+					RenderSetup.nonOitBuilder(cullState ? RenderChestPipelines.CUSTOM_OUTLINE_CULL : RenderChestPipelines.CUSTOM_OUTLINE_NO_CULL)
 					.withTexture("Sampler0", texture)
 					.setOutline(RenderSetup.OutlineProperty.IS_OUTLINE)
 					.createRenderSetup()
@@ -41,7 +41,7 @@ class RenderTypeMixin implements CustomOutlineRenderTypeHolder {
 		// Keep in sync with vanilla incase it changes (needed to for 26.3 otherwise enchanted armour makes outline weird)
 		this.customOutline = accessor.getOutlineProperty() == RenderSetup.OutlineProperty.AFFECTS_OUTLINE ?
 				Optional.ofNullable(accessor.getTextures().get(Objects.requireNonNullElse(accessor.getOutlineTextureName(), "Sampler0")))
-				.map(texture -> CUSTOM_OUTLINE.apply(texture.location(), accessor.getPipeline().isCull()))
+				.map(texture -> CUSTOM_OUTLINE.apply(texture.location(), accessor.getPipelineProvider().apply(null).isCull()))
 				: Optional.empty();
 	}
 
