@@ -7,7 +7,9 @@ public final class RenderChest implements ClientModInitializer {
 	public static final String MOD_ID = "render-chest";
 
 	@Override
-	public void onInitializeClient() {}
+	public void onInitializeClient() {
+		RenderChestPipelines.init();
+	}
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);

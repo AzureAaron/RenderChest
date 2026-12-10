@@ -6,16 +6,11 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.device.GpuDevice;
-import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 
 public final class OutlineDepthTextureManager implements AutoCloseable {
 	public static final OutlineDepthTextureManager INSTANCE = new OutlineDepthTextureManager();
@@ -32,7 +27,7 @@ public final class OutlineDepthTextureManager implements AutoCloseable {
 		return Objects.requireNonNull(this.textureView);
 	}
 
-	public void update() {
+	public GpuTextureView update() {
 		GpuDevice device = RenderSystem.getDevice();
 		GpuTextureView mainDepthTexture = Objects.requireNonNull(this.minecraft.gameRenderer.mainRenderTarget().getDepthTextureView());
 		int neededWidth = mainDepthTexture.getWidth(0);
@@ -50,18 +45,7 @@ public final class OutlineDepthTextureManager implements AutoCloseable {
 			this.textureView = device.createTextureView(this.texture);
 		}
 
-		// Blit the depth from the main depth texture (uses a blit pass since some drivers don't work with copyTextureToTexture)
-		RenderPassDescriptor descriptor = RenderPassDescriptor.builder(() -> "Render Chest Outline Depth Blit")
-				.withDepthAttachment(this.textureView)
-				.build();
-		GpuSampler nearestSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-
-		try (RenderPass renderPass = device.createCommandEncoder().createRenderPass(descriptor)) {
-			RenderSystem.bindDefaultUniforms(renderPass);
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.BLIT_DEPTH));
-			renderPass.setUniform("InSampler", mainDepthTexture, nearestSampler);
-			renderPass.draw(3, 1, 0, 0);
-		}
+		return this.textureView;
 	}
 
 	@Override
